@@ -4,6 +4,14 @@ import {
   type MonthlyDataPoint,
 } from "./financial-types";
 
+function parseMovementDate(value: string): Date {
+  const [yearText, monthText, dayText] = value.split("-");
+  const year = Number(yearText);
+  const month = Number(monthText) - 1;
+  const day = Number(dayText);
+  return new Date(year, month, day);
+}
+
 function toYearMonthKey(value: Date): string {
   return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}`;
 }
@@ -19,13 +27,16 @@ function formatMonthYearLabel(yearMonthKey: string): string {
 }
 
 export function computeKPIs(movements: FinancialMovement[]): KPIMetrics {
-  const totalIncome = movements
-    .filter((m) => m.operation_type === "income")
-    .reduce((sum, m) => sum + m.amount, 0);
+  let totalIncome = 0;
+  let totalOutcome = 0;
 
-  const totalOutcome = movements
-    .filter((m) => m.operation_type === "outcome")
-    .reduce((sum, m) => sum + m.amount, 0);
+  for (const movement of movements) {
+    if (movement.operation_type === "income") {
+      totalIncome += movement.amount;
+    } else {
+      totalOutcome += movement.amount;
+    }
+  }
 
   const profit = totalIncome - totalOutcome;
   const profitPercent = totalIncome > 0 ? (profit / totalIncome) * 100 : 0;
@@ -39,7 +50,7 @@ export function computeMonthlyData(
   const monthlyMap: Record<string, { income: number; outcome: number }> = {};
 
   for (const m of movements) {
-    const yearMonthKey = toYearMonthKey(new Date(m.create_date));
+    const yearMonthKey = toYearMonthKey(parseMovementDate(m.create_date));
     if (!monthlyMap[yearMonthKey]) {
       monthlyMap[yearMonthKey] = { income: 0, outcome: 0 };
     }
@@ -77,4 +88,35 @@ export function formatCurrency(value: number): string {
 
 export function formatPercent(value: number): string {
   return `${value.toFixed(1)}%`;
+}
+
+export function formatPeriodLabel(movements: FinancialMovement[]): string {
+  if (movements.length === 0) {
+    return "No data";
+  }
+
+  let minTime = Number.POSITIVE_INFINITY;
+  let maxTime = Number.NEGATIVE_INFINITY;
+  for (const movement of movements) {
+    const time = parseMovementDate(movement.create_date).getTime();
+    if (Number.isNaN(time)) {
+      continue;
+    }
+    if (time < minTime) minTime = time;
+    if (time > maxTime) maxTime = time;
+  }
+
+  if (!Number.isFinite(minTime) || !Number.isFinite(maxTime)) {
+    return "No data";
+  }
+
+  const format = (time: number) =>
+    new Date(time).toLocaleDateString("en-US", {
+      month: "short",
+      year: "numeric",
+    });
+
+  const start = format(minTime);
+  const end = format(maxTime);
+  return start === end ? start : `${start} – ${end}`;
 }

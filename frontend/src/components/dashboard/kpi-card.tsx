@@ -14,30 +14,32 @@ interface KPICardProps {
 
 const variantStyles: Record<KPICardProps['variant'], { badge: string; icon: string }> = {
   income: {
-    badge: 'bg-[var(--income-badge)] text-[var(--income-badge-fg)]',
-    icon: 'text-[var(--income-badge-fg)]',
+    badge: 'bg-income-badge text-income-badge-fg',
+    icon: 'text-income-badge-fg',
   },
   outcome: {
-    badge: 'bg-[var(--outcome-badge)] text-[var(--outcome-badge-fg)]',
-    icon: 'text-[var(--outcome-badge-fg)]',
+    badge: 'bg-outcome-badge text-outcome-badge-fg',
+    icon: 'text-outcome-badge-fg',
   },
   profit: {
-    badge: 'bg-[var(--profit-badge)] text-[var(--profit-badge-fg)]',
-    icon: 'text-[var(--profit-badge-fg)]',
+    badge: 'bg-profit-badge text-profit-badge-fg',
+    icon: 'text-profit-badge-fg',
   },
   profitPercent: {
-    badge: 'bg-[var(--profit-badge)] text-[var(--profit-badge-fg)]',
-    icon: 'text-[var(--profit-badge-fg)]',
+    badge: 'bg-profit-badge text-profit-badge-fg',
+    icon: 'text-profit-badge-fg',
   },
 }
 
 export function KPICard({ label, value, helperText, icon: Icon, variant, loading }: KPICardProps) {
   const styles = variantStyles[variant]
+  const titleId = `${variant}-kpi-label`
 
   if (loading) {
     return (
-      <Card className="border-border/60">
+      <Card className="border-border/60" aria-busy="true" aria-live="polite">
         <CardContent className="p-6 flex flex-col gap-4">
+          <span className="visually-hidden">Loading {label}</span>
           <div className="flex items-center justify-between">
             <Skeleton className="h-4 w-28" />
             <Skeleton className="h-8 w-8 rounded-lg" />
@@ -50,13 +52,16 @@ export function KPICard({ label, value, helperText, icon: Icon, variant, loading
   }
 
   return (
-    <Card className="border-border/60 hover:border-border transition-colors">
+    <Card className="border-border/60 hover:border-border transition-colors" aria-labelledby={titleId}>
       <CardContent className="p-6 flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-muted-foreground tracking-wide uppercase text-pretty">
+          <span
+            id={titleId}
+            className="text-sm font-medium text-muted-foreground tracking-wide uppercase text-pretty"
+          >
             {label}
           </span>
-          <span className={cn('p-1.5 rounded-lg', styles.badge)}>
+          <span className={cn('p-1.5 rounded-lg', styles.badge)} aria-hidden="true">
             <Icon size={16} className={styles.icon} />
           </span>
         </div>
