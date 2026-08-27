@@ -5,6 +5,7 @@ import {
   computeMonthlyData,
   formatCurrency,
   formatPercent,
+  formatPeriodLabel,
 } from "./financial-utils";
 import type { FinancialMovement } from "./financial-types";
 
@@ -110,5 +111,15 @@ describe("formatters", () => {
 
   it("formats percent with one decimal", () => {
     expect(formatPercent(15.555)).toBe("15.6%");
+  });
+});
+
+describe("formatPeriodLabel", () => {
+  it("derives the label from the movement date range", () => {
+    expect(formatPeriodLabel(sampleMovements)).toBe("Jan 2024 – Feb 2024");
+  });
+
+  it("returns No data when the payload is empty", () => {
+    expect(formatPeriodLabel([])).toBe("No data");
   });
 });
